@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analisis Data & Strategi 2025</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Chosen Palette: Warm Neutral (Stone) with Indigo Accent -->
+    <!-- Application Structure Plan: Menggunakan arsitektur SPA (Single-Page Application) berbasis tab. Struktur ini dipilih untuk memecah topik yang kompleks (analisis data, tren, strategi, penerapan) menjadi beberapa bagian yang mudah dicerna. Pengguna dapat dengan bebas bernavigasi antar bagian ('Beranda', 'Tren Utama', 'Strategi Sukses', 'Penerapan Praktis', 'Konsultasi AI') tanpa memuat ulang halaman. Ini jauh lebih ramah pengguna daripada laporan linear yang panjang, memungkinkan eksplorasi non-linear yang disesuaikan dengan minat pengguna. Interaksi utama adalah navigasi tab, stepper proses interaktif di 'Beranda', akordeon di 'Penerapan', dan formulir AI interaktif. -->
+    <!-- Visualization & Content Choices: 
+        1.  Report Info: Proses Analisis Data. Goal: Organize. Viz/Method: Stepper interaktif (HTML/Tailwind/JS). Interaction: Klik pada langkah untuk menampilkan/menyembunyikan detail. Justification: Lebih menarik dan hemat ruang daripada daftar statis. Library: Vanilla JS.
+        2.  Report Info: Pertumbuhan Volume Data Global. Goal: Change. Viz/Method: Grafik Garis (Line Chart). Interaction: Hover tooltip. Justification: Menunjukkan tren pertumbuhan eksponensial dengan jelas. Library: Chart.js (Canvas).
+        3.  Report Info: Tingkat Adopsi Tren (AI/ML, Real-time, dll.). Goal: Compare/Inform. Viz/Method: Grafik Donat (Doughnut Chart). Interaction: Hover tooltip. Justification: Menampilkan proporsi adopsi atau pentingnya setiap tren secara visual. Library: Chart.js (Canvas).
+        4.  Report Info: Strategi Sukses. Goal: Organize. Viz/Method: Layout Kartu (Grid HTML/Tailwind) dengan ikon Unicode. Interaction: Hover. Justification: Menyajikan poin-poin strategi secara visual dan ringkas. Library: None (HTML/Tailwind).
+        5.  Report Info: Penerapan Lintas Industri. Goal: Organize/Inform. Viz/Method: Akordeon (HTML/Tailwind/JS). Interaction: Klik untuk membuka/menutup detail industri. Justification: Mengelola daftar panjang deskripsi secara efisien. Library: Vanilla JS.
+        6.  Report Info: Perkiraan Dampak Analisis Data per Industri. Goal: Compare. Viz/Method: Grafik Batang Horizontal (Horizontal Bar Chart). Interaction: Hover tooltip. Justification: Membandingkan tingkat dampak/investasi di berbagai sektor dengan mudah. Library: Chart.js (Canvas).
+        7.  LLM Feature: AI Data Strategist. Goal: Engage/Synthesize. Viz/Method: Form Input & Dynamic Text Response. Interaction: User inputs industry/challenge -> AI generates strategy. Justification: Personalisasi konten laporan untuk kebutuhan spesifik pengguna. Library: Gemini API.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8f7f6; /* Warm neutral background */
+        }
+        .tab-button {
+            transition: all 0.3s ease;
+        }
+        .tab-button.active {
+            background-color: #4f46e5; /* Indigo accent */
+            color: #ffffff;
+            font-weight: 600;
+        }
+        .tab-panel {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.3s ease-in;
+        }
+        .tab-panel.active {
+            display: block;
+            opacity: 1;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+        
+        .stepper-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+
+        /* Custom Scrollbar for text areas */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #c7d2fe; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #818cf8; 
+        }
+
+        /* Markdown Content Styling */
+        .markdown-body h3 { font-size: 1.25rem; font-weight: 700; margin-top: 1rem; margin-bottom: 0.5rem; color: #3730a3; }
+        .markdown-body ul { list-style-type: disc; padding-left: 1.5rem; margin-bottom: 1rem; }
+        .markdown-body li { margin-bottom: 0.25rem; }
+        .markdown-body p { margin-bottom: 1rem; line-height: 1.6; }
+        .markdown-body strong { font-weight: 600; color: #1f2937; }
+    </style>
+</head>
+<body class="text-stone-800">
+
+    <div class="container mx-auto p-4 md:p-8 max-w-7xl">
+        
+        <header class="text-center mb-8">
+            <h1 class="text-3xl md:text-5xl font-bold text-indigo-700 mb-2">Eksplorasi Analisis Data & Strategi 2025</h1>
+            <p class="text-lg text-stone-600">Sebuah panduan interaktif mengenai tren, strategi, dan penerapan ilmu data di masa depan.</p>
+        </header>
+
+        <nav class="flex flex-wrap justify-center gap-2 mb-8">
+            <button data-tab="beranda" class="tab-button active py-2 px-4 rounded-lg shadow-sm bg-white hover:bg-stone-100 border border-stone-200">
+                Beranda
+            </button>
+            <button data-tab="tren" class="tab-button py-2 px-4 rounded-lg shadow-sm bg-white hover:bg-stone-100 border border-stone-200">
+                Tren Utama 2025
+            </button>
+            <button data-tab="strategi" class="tab-button py-2 px-4 rounded-lg shadow-sm bg-white hover:bg-stone-100 border border-stone-200">
+                Strategi Sukses
+            </button>
+            <button data-tab="penerapan" class="tab-button py-2 px-4 rounded-lg shadow-sm bg-white hover:bg-stone-100 border border-stone-200">
+                Penerapan Praktis
+            </button>
+            <button data-tab="konsultasi" class="tab-button py-2 px-4 rounded-lg shadow-sm bg-white hover:bg-indigo-50 border border-indigo-200 text-indigo-700 font-semibold flex items-center gap-2">
+                <span>✨</span> Konsultasi AI
+            </button>
+        </nav>
+
+        <main>
+            <!-- Panel Beranda -->
+            <section id="beranda" class="tab-panel active p-6 bg-white rounded-lg shadow-lg">
+                <h2 class="text-3xl font-bold text-indigo-600 mb-4">Memahami Analisis Data</h2>
+                <p class="text-stone-700 mb-6 leading-relaxed">
+                    Selamat datang di panduan Analisis Data 2025. Di bagian ini, kita akan meletakkan fondasi dengan memahami apa itu analisis data, mengapa hal itu sangat penting, dan langkah-langkah kunci dalam prosesnya. Analisis data adalah inti dari pengambilan keputusan berbasis bukti yang akan mendefinisikan ulang cara kerja bisnis di tahun-tahun mendatang.
+                </p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                    <div class="bg-stone-50 p-6 rounded-lg border border-stone-200">
+                        <h3 class="text-xl font-semibold mb-2">Apa Itu Analisis Data?</h3>
+                        <p class="text-stone-600">Analisis data adalah proses inspeksi, pembersihan, transformasi, dan pemodelan data dengan tujuan menemukan informasi yang berguna, menginformasikan kesimpulan, dan mendukung pengambilan keputusan. Ini bukan hanya tentang angka; ini tentang menemukan cerita dan pola yang tersembunyi di dalam data.</p>
+                    </div>
+                    <div class="bg-stone-50 p-6 rounded-lg border border-stone-200">
+                        <h3 class="text-xl font-semibold mb-2">Mengapa Sangat Penting?</h3>
+                        <p class="text-stone-600">Di tahun 2025, data adalah aset paling berharga. Kemampuan untuk menganalisisnya secara efektif memungkinkan organisasi untuk mempersonalisasi pengalaman pelanggan, mengoptimalkan operasi, memprediksi tren pasar, dan mengelola risiko. Tanpa analisis data, perusahaan beroperasi "buta".</p>
+                    </div>
+                </div>
+
+                <h3 class="text-2xl font-bold text-indigo-600 mb-4 text-center">Proses Analisis Data: Langkah demi Langkah</h3>
+                <p class="text-center text-stone-600 mb-6">Klik setiap langkah di bawah untuk melihat deskripsinya. Ini adalah siklus iteratif untuk mengubah data mentah menjadi wawasan yang dapat ditindaklanjuti.</p>
+                
+                <div id="process-stepper" class="space-y-4">
+                    <div class="step-item border rounded-lg shadow-sm overflow-hidden">
+                        <button class="step-toggle w-full p-4 bg-stone-50 hover:bg-stone-100 text-left font-semibold text-lg text-indigo-700 flex justify-between items-center transition-colors">
+                            1. Pengumpulan Data (Data Collection)
+                            <span class="text-2xl transform transition-transform duration-300">+</span>
+                        </button>
+                        <div class="stepper-content px-4 pb-4 bg-white">
+                            <p class="text-stone-700 pt-2">Mengumpulkan data mentah dari berbagai sumber, seperti database, API, sensor IoT, log server, atau survei pelanggan. Kualitas dan relevansi data di tahap ini sangat krusial.</p>
+                        </div>
+                    </div>
+                    <div class="step-item border rounded-lg shadow-sm overflow-hidden">
+                        <button class="step-toggle w-full p-4 bg-stone-50 hover:bg-stone-100 text-left font-semibold text-lg text-indigo-700 flex justify-between items-center transition-colors">
+                            2. Pembersihan Data (Data Cleaning)
+                            <span class="text-2xl transform transition-transform duration-300">+</span>
+                        </button>
+                        <div class="stepper-content px-4 pb-4 bg-white">
+                            <p class="text-stone-700 pt-2">Data mentah seringkali 'kotor'—mengandung kesalahan, nilai yang hilang (missing values), duplikat, atau format yang tidak konsisten. Tahap ini membersihkan dan merapikan data agar siap untuk dianalisis.</p>
+                        </div>
+                    </div>
+                    <div class="step-item border rounded-lg shadow-sm overflow-hidden">
+                        <button class="step-toggle w-full p-4 bg-stone-50 hover:bg-stone-100 text-left font-semibold text-lg text-indigo-700 flex justify-between items-center transition-colors">
+                            3. Transformasi Data (Data Transformation)
+                            <span class="text-2xl transform transition-transform duration-300">+</span>
+                        </button>
+                        <div class="stepper-content px-4 pb-4 bg-white">
+                            <p class="text-stone-700 pt-2">Mengubah struktur data agar sesuai untuk analisis atau pemodelan. Ini mungkin melibatkan normalisasi, agregasi, atau pembuatan fitur baru (feature engineering) dari data yang ada.</p>
+                        </div>
+                    </div>
+                    <div class="step-item border rounded-lg shadow-sm overflow-hidden">
+                        <button class="step-toggle w-full p-4 bg-stone-50 hover:bg-stone-100 text-left font-semibold text-lg text-indigo-700 flex justify-between items-center transition-colors">
+                            4. Pemodelan & Analisis (Modeling & Analysis)
+                            <span class="text-2xl transform transition-transform duration-300">+</span>
+                        </button>
+                        <div class="stepper-content px-4 pb-4 bg-white">
+                            <p class="text-stone-700 pt-2">Menerapkan teknik statistik atau algoritma machine learning untuk menemukan pola, menguji hipotesis, atau membuat prediksi. Ini adalah inti dari di mana wawasan (insight) dihasilkan.</p>
+                        </div>
+                    </div>
+                    <div class="step-item border rounded-lg shadow-sm overflow-hidden">
+                        <button class="step-toggle w-full p-4 bg-stone-50 hover:bg-stone-100 text-left font-semibold text-lg text-indigo-700 flex justify-between items-center transition-colors">
+                            5. Visualisasi & Interpretasi (Visualization & Interpretation)
+                            <span class="text-2xl transform transition-transform duration-300">+</span>
+                        </button>
+                        <div class="stepper-content px-4 pb-4 bg-white">
+                            <p class="text-stone-700 pt-2">Menyajikan temuan dalam format visual yang mudah dipahami, seperti grafik, dasbor, atau laporan. 'Data Storytelling' menjadi kunci untuk mengkomunikasikan hasil analisis kepada pemangku kepentingan.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Panel Tren Utama 2025 -->
+            <section id="tren" class="tab-panel p-6 bg-white rounded-lg shadow-lg">
+                <h2 class="text-3xl font-bold text-indigo-600 mb-4">Tren Utama Analisis Data 2025</h2>
+                <p class="text-stone-700 mb-8 leading-relaxed">
+                    Dunia analisis data terus berkembang pesat. Di bagian ini, kita akan menjelajahi tren-tren paling berpengaruh yang membentuk industri di tahun 2025. Dari kecerdasan buatan hingga analisis real-time, memahami tren ini sangat penting untuk tetap kompetitif dan inovatif.
+                </p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                    <div class="flex flex-col justify-center">
+                        <h3 class="text-2xl font-bold text-stone-800 mb-4">Ledakan Volume Data Global</h3>
+                        <p class="text-stone-600 mb-4">Pertumbuhan data terus bersifat eksponensial, didorong oleh IoT, media sosial, dan digitalisasi. Grafik di sebelah menunjukkan proyeksi volume data yang dibuat dan dikonsumsi secara global. Mengelola dan menganalisis volume data sebesar ini (Big Data) adalah tantangan sekaligus peluang terbesar.</p>
+                        <p class="text-stone-600 font-semibold">Ini berarti perusahaan membutuhkan infrastruktur yang lebih kuat dan teknik analisis yang lebih canggih.</p>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="dataGrowthChart"></canvas>
+                    </div>
+                </div>
+                
+                <hr class="my-8 border-stone-200">
+
+                <h3 class="text-2xl font-bold text-stone-800 mb-6 text-center">Tren Kunci yang Mendominasi</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                    <div class="bg-stone-50 p-6 rounded-lg border border-stone-200">
+                        <h4 class="text-xl font-semibold mb-2 text-indigo-700">1. Analitik Berbasis AI (Augmented Analytics)</h4>
+                        <p class="text-stone-600">Integrasi AI dan Machine Learning (ML) bukan lagi hal baru, tapi menjadi standar. Generative AI akan membantu analis membuat kueri, menghasilkan visualisasi, dan bahkan menulis ringkasan naratif dari data secara otomatis.</p>
+                    </div>
+                    <div class="bg-stone-50 p-6 rounded-lg border border-stone-200">
+                        <h4 class="text-xl font-semibold mb-2 text-indigo-700">2. Analisis Real-Time (Real-Time Analytics)</h4>
+                        <p class="text-stone-600">Kebutuhan akan wawasan instan semakin meningkat. Analisis data streaming dari perangkat IoT, transaksi keuangan, atau log situs web memungkinkan perusahaan bereaksi terhadap peristiwa saat itu juga, bukan berjam-jam atau berhari-hari kemudian.</p>
+                    </div>
+                    <div class="bg-stone-50 p-6 rounded-lg border border-stone-200">
+                        <h4 class="text-xl font-semibold mb-2 text-indigo-700">3. Etika Data, Privasi, dan Tata Kelola</h4>
+                        <p class="text-stone-600">Dengan peraturan seperti GDPR dan meningkatnya kesadaran konsumen, tata kelola data (data governance) dan etika AI menjadi pusat perhatian. Memastikan data digunakan secara adil, transparan, dan aman adalah keharusan.</p>
+                    </div>
+                    <div class="bg-stone-50 p-6 rounded-lg border border-stone-200">
+                        <h4 class="text-xl font-semibold mb-2 text-indigo-700">4. Data Storytelling & Visualisasi Canggih</h4>
+                        <p class="text-stone-600">Dasbor saja tidak cukup. Tren bergeser ke 'data storytelling'—kemampuan untuk merangkai temuan data menjadi narasi yang menarik dan persuasif yang dapat dipahami oleh audiens non-teknis dan mendorong tindakan.</p>
+                    </div>
+                    <div class="bg-stone-50 p-6 rounded-lg border border-stone-200">
+                        <h4 class="text-xl font-semibold mb-2 text-indigo-700">5. Demokratisasi Data (Self-Service BI)</h4>
+                        <p class="text-stone-600">Alat analisis data menjadi lebih mudah digunakan (low-code/no-code), memungkinkan lebih banyak orang di luar tim data (seperti manajer pemasaran atau analis bisnis) untuk mengakses dan menganalisis data mereka sendiri.</p>
+                    </div>
+                    <div class="bg-stone-50 p-6 rounded-lg border border-stone-200">
+                        <h4 class="text-xl font-semibold mb-2 text-indigo-700">6. Arsitektur Data Modern (Data Fabric/Mesh)</h4>
+                        <p class="text-stone-600">Perusahaan beralih dari data warehouse terpusat yang kaku ke arsitektur yang lebih fleksibel dan terdesentralisasi seperti Data Fabric atau Data Mesh, yang mempermudah akses dan pengelolaan data di seluruh organisasi.</p>
+                    </div>
+                </div>
+
+                <h3 class="text-2xl font-bold text-stone-800 mb-4 text-center">Fokus Adopsi Tren di 2025</h3>
+                <p class="text-center text-stone-600 mb-6">Grafik donat di bawah ini mengilustrasikan perkiraan area fokus utama untuk investasi dan adopsi tren analisis data oleh perusahaan di tahun 2025.</p>
+                <div class="chart-container h-80 md:h-96">
+                    <canvas id="trendAdoptionChart"></canvas>
+                </div>
+            </section>
+
+            <!-- Panel Strategi Sukses -->
+            <section id="strategi" class="tab-panel p-6 bg-white rounded-lg shadow-lg">
+                <h2 class="text-3xl font-bold text-indigo-600 mb-4">Strategi Sukses Analisis Data 2025</h2>
+                <p class="text-stone-700 mb-8 leading-relaxed">
+                    Memiliki data dan alat saja tidak cukup. Untuk berhasil di tahun 2025, organisasi memerlukan strategi yang kohesif. Bagian ini menguraikan pilar-pilar strategis utama untuk membangun kapabilitas analisis data yang matang dan berdampak tinggi. Ini adalah tentang perpaduan antara manusia, proses, dan teknologi.
+                </p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="bg-stone-50 p-6 rounded-lg border border-stone-200 shadow-sm transition-all hover:shadow-md hover:border-indigo-200">
+                        <span class="text-4xl mb-3 block">👥</span>
+                        <h3 class="text-xl font-semibold mb-2 text-indigo-700">Membangun Budaya Data (Data Culture)</h3>
+                        <p class="text-stone-600">Dorong pengambilan keputusan berbasis data di semua level. Ini berarti melatih karyawan untuk 'berbicara' bahasa data dan memberi penghargaan pada wawasan yang didasarkan pada bukti, bukan hanya intuisi.</p>
+                    </div>
+                    <div class="bg-stone-50 p-6 rounded-lg border border-stone-200 shadow-sm transition-all hover:shadow-md hover:border-indigo-200">
+                        <span class="text-4xl mb-3 block">💡</span>
+                        <h3 class="text-xl font-semibold mb-2 text-indigo-700">Investasi pada Literasi Data</h3>
+                        <p class="text-stone-600">Tingkatkan keterampilan (upskilling) tenaga kerja Anda. Tidak semua orang perlu menjadi data scientist, tetapi semua orang perlu memahami cara membaca grafik, menafsirkan dasbor, dan mengajukan pertanyaan yang tepat tentang data.</p>
+                    </div>
+                    <div class="bg-stone-50 p-6 rounded-lg border border-stone-200 shadow-sm transition-all hover:shadow-md hover:border-indigo-200">
+                        <span class="text-4xl mb-3 block">⚙️</span>
+                        <h3 class="text-xl font-semibold mb-2 text-indigo-700">Memilih Tumpukan Teknologi (Tech Stack) yang Tepat</h3>
+                        <p class="text-stone-600">Investasikan pada alat yang fleksibel dan dapat diskalakan. Pikirkan platform cloud, alat self-service BI, dan solusi tata kelola data yang terintegrasi. Hindari terkunci pada satu vendor (vendor lock-in).</p>
+                    </div>
+                    <div class="bg-stone-50 p-6 rounded-lg border border-stone-200 shadow-sm transition-all hover:shadow-md hover:border-indigo-200">
+                        <span class="text-4xl mb-3 block">🛡️</span>
+                        <h3 class="text-xl font-semibold mb-2 text-indigo-700">Prioritaskan Tata Kelola & Etika</h3>
+                        <p class="text-stone-600">Tetapkan aturan yang jelas tentang siapa yang dapat mengakses data apa, bagaimana data harus digunakan, dan bagaimana privasi dilindungi. Kepercayaan adalah fondasi dari setiap strategi data yang sukses.</p>
+                    </div>
+                    <div class="bg-stone-50 p-6 rounded-lg border border-stone-200 shadow-sm transition-all hover:shadow-md hover:border-indigo-200">
+                        <span class="text-4xl mb-3 block">🔄</span>
+                        <h3 class="text-xl font-semibold mb-2 text-indigo-700">Adopsi Pendekatan Agile</h3>
+                        <p class="text-stone-600">Proyek analisis data bisa jadi rumit. Gunakan metodologi agile untuk memberikan nilai secara bertahap. Mulailah dari yang kecil, dapatkan umpan balik, lakukan iterasi, dan perluas skala berdasarkan kesuksesan awal.</p>
+                    </div>
+                    <div class="bg-stone-50 p-6 rounded-lg border border-stone-200 shadow-sm transition-all hover:shadow-md hover:border-indigo-200">
+                        <span class="text-4xl mb-3 block">🎯</span>
+                        <h3 class="text-xl font-semibold mb-2 text-indigo-700">Fokus pada Masalah Bisnis Nyata</h3>
+                        <p class="text-stone-600">Jangan menganalisis data hanya demi analisis. Mulailah dengan masalah bisnis yang jelas atau pertanyaan strategis. Pastikan setiap proyek analisis data terkait langsung dengan hasil bisnis yang terukur.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Panel Penerapan Praktis -->
+            <section id="penerapan" class="tab-panel p-6 bg-white rounded-lg shadow-lg">
+                <h2 class="text-3xl font-bold text-indigo-600 mb-4">Penerapan Praktis Lintas Industri</h2>
+                <p class="text-stone-700 mb-8 leading-relaxed">
+                    Teori dan strategi analisis data menjadi nyata ketika diterapkan untuk memecahkan masalah di dunia nyata. Bagian ini menunjukkan bagaimana berbagai industri memanfaatkan analisis data di tahun 2025 untuk berinovasi dan unggul. Klik pada setiap industri untuk melihat contoh penerapannya.
+                </p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <h3 class="text-2xl font-bold text-stone-800 mb-4">Contoh Kasus Penggunaan</h3>
+                        <div id="industry-accordion" class="space-y-3">
+                            <div class="accordion-item border rounded-lg overflow-hidden">
+                                <button class="accordion-toggle w-full p-4 bg-stone-50 hover:bg-stone-100 text-left font-semibold text-lg text-indigo-700 flex justify-between items-center transition-colors">
+                                    E-commerce & Ritel
+                                    <span class="text-2xl transform transition-transform duration-300">+</span>
+                                </button>
+                                <div class="accordion-content px-4 pb-4 bg-white">
+                                    <ul class="list-disc list-inside text-stone-700 pt-2 space-y-1">
+                                        <li><strong>Mesin Rekomendasi:</strong> Menganalisis riwayat penjelajahan dan pembelian untuk menyarankan produk yang relevan secara hiper-personalisasi.</li>
+                                        <li><strong>Optimasi Harga Dinamis:</strong> Menyesuaikan harga secara real-time berdasarkan permintaan, harga pesaing, dan perilaku pengguna.</li>
+                                        <li><strong>Analisis Keranjang Belanja:</strong> Mengidentifikasi produk yang sering dibeli bersama untuk strategi cross-selling.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="accordion-item border rounded-lg overflow-hidden">
+                                <button class="accordion-toggle w-full p-4 bg-stone-50 hover:bg-stone-100 text-left font-semibold text-lg text-indigo-700 flex justify-between items-center transition-colors">
+                                    Kesehatan (Healthcare)
+                                    <span class="text-2xl transform transition-transform duration-300">+</span>
+                                </button>
+                                <div class="accordion-content px-4 pb-4 bg-white">
+                                    <ul class="list-disc list-inside text-stone-700 pt-2 space-y-1">
+                                        <li><strong>Diagnostik Berbasis AI:</strong> Menganalisis gambar medis (seperti CT scan atau X-ray) untuk mendeteksi penyakit lebih awal dan lebih akurat.</li>
+                                        <li><strong>Rencana Perawatan Personal:</strong> Menganalisis data genetik dan rekam medis pasien untuk merekomendasikan perawatan yang paling efektif.</li>
+                                        <li><strong>Analisis Prediktif Kesehatan Publik:</strong> Memprediksi penyebaran wabah penyakit berdasarkan data mobilitas dan laporan gejala.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="accordion-item border rounded-lg overflow-hidden">
+                                <button class="accordion-toggle w-full p-4 bg-stone-50 hover:bg-stone-100 text-left font-semibold text-lg text-indigo-700 flex justify-between items-center transition-colors">
+                                    Keuangan & Perbankan (Fintech)
+                                    <span class="text-2xl transform transition-transform duration-300">+</span>
+                                </button>
+                                <div class="accordion-content px-4 pb-4 bg-white">
+                                    <ul class="list-disc list-inside text-stone-700 pt-2 space-y-1">
+                                        <li><strong>Deteksi Penipuan (Fraud) Real-Time:</strong> Menganalisis pola transaksi secara instan untuk memblokir aktivitas mencurigakan sebelum terjadi kerugian.</li>
+                                        <li><strong>Penilaian Risiko Kredit:</strong> Menggunakan model ML untuk menilai kelayakan kredit peminjam secara lebih akurat daripada skor kredit tradisional.</li>
+                                        <li><strong>Perdagangan Algotitmik:</strong> Menggunakan analisis data berkecepatan tinggi untuk membuat keputusan beli/jual saham dalam hitungan milidetik.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="accordion-item border rounded-lg overflow-hidden">
+                                <button class="accordion-toggle w-full p-4 bg-stone-50 hover:bg-stone-100 text-left font-semibold text-lg text-indigo-700 flex justify-between items-center transition-colors">
+                                    Manufaktur & Rantai Pasok
+                                    <span class="text-2xl transform transition-transform duration-300">+</span>
+                                </button>
+                                <div class="accordion-content px-4 pb-4 bg-white">
+                                    <ul class="list-disc list-inside text-stone-700 pt-2 space-y-1">
+                                        <li><strong>Pemeliharaan Prediktif (Predictive Maintenance):</strong> Menganalisis data sensor dari mesin untuk memprediksi kapan mesin akan rusak, sehingga perbaikan dapat dijadwalkan sebelumnya.</li>
+                                        <li><strong>Optimalisasi Rantai Pasok:</strong> Menganalisis data logistik untuk menemukan rute pengiriman paling efisien dan mengelola inventaris.</li>
+                                        <li><strong>Kontrol Kualitas (Quality Control):</strong> Menggunakan visi komputer untuk menganalisis produk di lini perakitan dan mendeteksi cacat secara otomatis.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex flex-col">
+                        <h3 class="text-2xl font-bold text-stone-800 mb-4">Perkiraan Dampak per Industri</h3>
+                        <p class="text-stone-600 mb-4">Grafik di bawah ini menunjukkan perkiraan tingkat dampak dan adopsi analisis data di berbagai sektor kunci pada tahun 2025. Industri dengan skor lebih tinggi adalah mereka yang paling bergantung pada data untuk inovasi dan operasi.</p>
+                        <div class="chart-container mt-4">
+                            <canvas id="industryImpactChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Panel Konsultasi AI -->
+            <section id="konsultasi" class="tab-panel p-6 bg-white rounded-lg shadow-lg border-t-4 border-indigo-500">
+                <div class="flex flex-col md:flex-row items-start md:items-center justify-between mb-6">
+                    <div>
+                        <h2 class="text-3xl font-bold text-indigo-700 flex items-center gap-2">
+                            <span>✨</span> Konsultasi Strategi AI
+                        </h2>
+                        <p class="text-stone-600 mt-2">Dapatkan saran strategi data yang dipersonalisasi untuk bisnis Anda menggunakan kekuatan Gemini AI.</p>
+                    </div>
+                    <div class="bg-indigo-50 text-indigo-800 px-4 py-2 rounded-full text-sm font-semibold mt-4 md:mt-0">
+                        Didukung oleh Gemini 2.5
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <!-- Input Area -->
+                    <div class="lg:col-span-1 bg-stone-50 p-6 rounded-xl border border-stone-200 h-fit">
+                        <h3 class="text-lg font-bold text-stone-800 mb-4 border-b border-stone-200 pb-2">Profil Bisnis Anda</h3>
+                        
+                        <div class="space-y-4">
+                            <div>
+                                <label for="industryInput" class="block text-sm font-semibold text-stone-700 mb-1">Industri / Sektor</label>
+                                <input type="text" id="industryInput" placeholder="Contoh: Ritel Fashion, Logistik, Kesehatan" 
+                                    class="w-full px-4 py-2 rounded-lg border border-stone-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all">
+                            </div>
+                            
+                            <div>
+                                <label for="challengeInput" class="block text-sm font-semibold text-stone-700 mb-1">Tantangan Utama</label>
+                                <textarea id="challengeInput" rows="4" placeholder="Contoh: Kesulitan memprediksi stok barang, tingginya churn pelanggan, proses manual yang lambat..." 
+                                    class="w-full px-4 py-2 rounded-lg border border-stone-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all"></textarea>
+                            </div>
+
+                            <button id="generateBtn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-lg shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5 flex justify-center items-center gap-2">
+                                <span>✨</span> Buat Strategi Data
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Output Area -->
+                    <div class="lg:col-span-2">
+                        <div id="resultContainer" class="h-full min-h-[400px] border-2 border-dashed border-stone-300 rounded-xl flex flex-col items-center justify-center bg-stone-50 p-8 transition-all">
+                            
+                            <!-- Empty State -->
+                            <div id="emptyState" class="text-center opacity-60">
+                                <div class="text-6xl mb-4">🤖</div>
+                                <h4 class="text-xl font-semibold text-stone-800 mb-2">Siap Membantu</h4>
+                                <p class="text-stone-600 max-w-md mx-auto">Masukkan detail industri dan tantangan Anda di sebelah kiri, lalu klik tombol untuk mendapatkan analisis strategi instan.</p>
+                            </div>
+
+                            <!-- Loading State -->
+                            <div id="loadingState" class="hidden text-center">
+                                <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mx-auto mb-4"></div>
+                                <p class="text-indigo-700 font-semibold animate-pulse">Sedang merumuskan strategi cerdas...</p>
+                            </div>
+
+                            <!-- Content State -->
+                            <div id="contentState" class="hidden w-full text-left">
+                                <div class="bg-white p-6 rounded-lg shadow-sm border border-stone-200 w-full">
+                                    <h3 class="text-xl font-bold text-indigo-800 mb-4 flex items-center gap-2 border-b border-indigo-100 pb-3">
+                                        <span>📊</span> Rekomendasi Strategis
+                                    </h3>
+                                    <div id="aiResponseText" class="markdown-body text-stone-700 leading-relaxed space-y-4">
+                                        <!-- AI Response will be injected here -->
+                                    </div>
+                                </div>
+                                <div class="mt-4 text-right">
+                                    <button id="copyBtn" class="text-sm text-stone-500 hover:text-indigo-600 font-medium transition-colors">
+                                        Salin ke Clipboard
+                                    </button>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <footer class="text-center p-4 mt-8 text-stone-500 text-sm border-t border-stone-200 pt-6">
+        <p>Dibuat sebagai aplikasi web interaktif.</p>
+        <p class="mt-1 text-xs">© 2025 Analisis Data & Strategi. Dilengkapi dengan fitur AI Gemini.</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const apiKey = ""; // API Key provided by environment
+
+            // --- Tab Navigation Logic ---
+            const tabs = document.querySelectorAll('.tab-button');
+            const panels = document.querySelectorAll('.tab-panel');
+            
+            let charts = {
+                dataGrowth: null,
+                trendAdoption: null,
+                industryImpact: null
+            };
+
+            function showTab(tabName) {
+                tabs.forEach(tab => {
+                    if (tab.dataset.tab === tabName) {
+                        tab.classList.add('active');
+                        // Special styling for AI tab button
+                        if(tabName === 'konsultasi') {
+                            tab.classList.add('bg-indigo-50');
+                        }
+                    } else {
+                        tab.classList.remove('active');
+                        if(tab.dataset.tab === 'konsultasi') {
+                            tab.classList.remove('bg-indigo-50');
+                        }
+                    }
+                });
+
+                panels.forEach(panel => {
+                    if (panel.id === tabName) {
+                        panel.classList.add('active');
+                    } else {
+                        panel.classList.remove('active');
+                    }
+                });
+
+                // Lazy Load Charts
+                if (tabName === 'tren' && !charts.dataGrowth) {
+                    initDataGrowthChart();
+                    initTrendAdoptionChart();
+                }
+
+                if (tabName === 'penerapan' && !charts.industryImpact) {
+                    initIndustryImpactChart();
+                }
+            }
+
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    showTab(tab.dataset.tab);
+                });
+            });
+
+            // --- Gemini API Logic ---
+            const generateBtn = document.getElementById('generateBtn');
+            const industryInput = document.getElementById('industryInput');
+            const challengeInput = document.getElementById('challengeInput');
+            const resultContainer = document.getElementById('resultContainer');
+            const emptyState = document.getElementById('emptyState');
+            const loadingState = document.getElementById('loadingState');
+            const contentState = document.getElementById('contentState');
+            const aiResponseText = document.getElementById('aiResponseText');
+            const copyBtn = document.getElementById('copyBtn');
+
+            generateBtn.addEventListener('click', async () => {
+                const industry = industryInput.value.trim();
+                const challenge = challengeInput.value.trim();
+
+                if (!industry || !challenge) {
+                    alert("Mohon isi Industri dan Tantangan terlebih dahulu.");
+                    return;
+                }
+
+                // UI Updates
+                resultContainer.classList.remove('bg-stone-50', 'border-dashed');
+                resultContainer.classList.add('bg-white', 'border-solid');
+                emptyState.classList.add('hidden');
+                contentState.classList.add('hidden');
+                loadingState.classList.remove('hidden');
+                generateBtn.disabled = true;
+                generateBtn.classList.add('opacity-70', 'cursor-not-allowed');
+
+                const prompt = `
+                    Bertindak sebagai konsultan strategi data senior tahun 2025. 
+                    Pengguna bekerja di industri: '${industry}' dan menghadapi tantangan: '${challenge}'.
+                    
+                    Berdasarkan prinsip analisis data modern, berikan saran strategis singkat namun padat yang mencakup:
+                    1. Diagnosis Singkat: Apa akar masalah data di sini?
+                    2. Solusi Berbasis Data: Teknologi atau metode analisis apa yang harus digunakan? (Misalnya: Predictive Analytics, Real-time dashboard, AI, dll)
+                    3. Langkah Implementasi Awal: Langkah konkret pertama.
+                    4. KPI Utama: Metrik apa yang harus dipantau untuk mengukur kesuksesan.
+                    5. Quick Win: Satu tindakan cepat yang bisa memberikan hasil segera.
+
+                    Jawab dalam format Markdown yang rapi. Gunakan Bahasa Indonesia yang profesional, empatik, namun mudah dimengerti. Hindari jargon yang terlalu teknis tanpa penjelasan.
+                `;
+
+                try {
+                    const response = await callGeminiAPI(prompt);
+                    
+                    // Parse Markdown (simple parsing using marked library included in head)
+                    aiResponseText.innerHTML = marked.parse(response);
+
+                    loadingState.classList.add('hidden');
+                    contentState.classList.remove('hidden');
+                } catch (error) {
+                    console.error("API Error:", error);
+                    loadingState.classList.add('hidden');
+                    emptyState.classList.remove('hidden');
+                    alert("Maaf, terjadi kesalahan saat menghubungi AI. Silakan coba lagi beberapa saat lagi.");
+                } finally {
+                    generateBtn.disabled = false;
+                    generateBtn.classList.remove('opacity-70', 'cursor-not-allowed');
+                }
+            });
+
+            // Copy functionality
+            copyBtn.addEventListener('click', () => {
+                const text = aiResponseText.innerText;
+                navigator.clipboard.writeText(text).then(() => {
+                    const originalText = copyBtn.innerText;
+                    copyBtn.innerText = "Tersalin!";
+                    setTimeout(() => copyBtn.innerText = originalText, 2000);
+                });
+            });
+
+            async function callGeminiAPI(userPrompt) {
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+                
+                const payload = {
+                    contents: [{ parts: [{ text: userPrompt }] }]
+                };
+
+                let attempts = 0;
+                const maxAttempts = 3;
+                const delays = [1000, 2000, 4000];
+
+                while (attempts < maxAttempts) {
+                    try {
+                        const response = await fetch(url, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+
+                        if (!response.ok) throw new Error(`HTTP Error: ${response.status}`);
+                        
+                        const data = await response.json();
+                        return data.candidates[0].content.parts[0].text;
+
+                    } catch (error) {
+                        attempts++;
+                        if (attempts >= maxAttempts) throw error;
+                        await new Promise(resolve => setTimeout(resolve, delays[attempts-1]));
+                    }
+                }
+            }
+
+            // --- Chart Helpers & Initialization (Same as before) ---
+            
+            function createChart(ctx, config) {
+                return new Chart(ctx, {
+                    ...config,
+                    options: {
+                        ...config.options,
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            ...config.options.plugins,
+                            tooltip: {
+                                ...config.options.plugins.tooltip,
+                                enabled: true,
+                                backgroundColor: '#111827',
+                                titleFont: { weight: 'bold', size: 14 },
+                                bodyFont: { size: 12 },
+                                padding: 10,
+                                cornerRadius: 4,
+                                displayColors: true,
+                                bodySpacing: 4,
+                            },
+                            legend: {
+                                ...config.options.plugins.legend,
+                                labels: {
+                                    ...config.options.plugins.legend.labels,
+                                    color: '#374151',
+                                    font: { size: 12 }
+                                }
+                            }
+                        },
+                        scales: config.options.scales ? {
+                            ...Object.keys(config.options.scales).reduce((acc, key) => {
+                                acc[key] = {
+                                    ...config.options.scales[key],
+                                    ticks: {
+                                        ...config.options.scales[key].ticks,
+                                        color: '#4b5563',
+                                        font: { size: 12 }
+                                    },
+                                    grid: {
+                                        ...config.options.scales[key].grid,
+                                        color: '#e5e7eb'
+                                    }
+                                };
+                                return acc;
+                            }, {})
+                        } : undefined
+                    }
+                });
+            }
+
+            function initDataGrowthChart() {
+                const ctx = document.getElementById('dataGrowthChart').getContext('2d');
+                charts.dataGrowth = createChart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: ['2020', '2021', '2022', '2023', '2024', '2025 (Proyeksi)'],
+                        datasets: [{
+                            label: 'Volume Data Global (Zettabytes)',
+                            data: [59, 74, 94, 120, 150, 181],
+                            borderColor: '#4f46e5',
+                            backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                            fill: true,
+                            tension: 0.3
+                        }]
+                    },
+                    options: {
+                        plugins: { legend: { display: true, position: 'bottom' } },
+                        scales: {
+                            y: { beginAtZero: true, title: { display: true, text: 'Zettabytes' } },
+                            x: {}
+                        }
+                    }
+                });
+            }
+
+            function initTrendAdoptionChart() {
+                const ctx = document.getElementById('trendAdoptionChart').getContext('2d');
+                charts.trendAdoption = createChart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Analitik Berbasis AI', 'Analisis Real-Time', 'Etika & Tata Kelola Data', 'Data Storytelling', 'Demokratisasi Data'],
+                        datasets: [{
+                            label: 'Fokus Adopsi Tren',
+                            data: [35, 25, 20, 15, 5],
+                            backgroundColor: ['#4f46e5', '#6366f1', '#818cf8', '#a5b4fc', '#c7d2fe'],
+                            hoverOffset: 4
+                        }]
+                    },
+                    options: {
+                        plugins: { legend: { display: true, position: 'bottom' } }
+                    }
+                });
+            }
+
+            function initIndustryImpactChart() {
+                const ctx = document.getElementById('industryImpactChart').getContext('2d');
+                charts.industryImpact = createChart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['E-commerce & Ritel', 'Keuangan & Perbankan', 'Kesehatan', 'Manufaktur & Rantai Pasok', 'Pemasaran & Media'],
+                        datasets: [{
+                            label: 'Tingkat Dampak & Adopsi (Skor 1-10)',
+                            data: [9.2, 8.8, 8.5, 7.8, 7.5],
+                            backgroundColor: ['#4f46e5', '#6366f1', '#818cf8', '#a5b4fc', '#c7d2fe'],
+                            borderRadius: 4
+                        }]
+                    },
+                    options: {
+                        indexAxis: 'y',
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            x: { beginAtZero: true, max: 10 },
+                            y: {
+                                ticks: {
+                                    font: { size: 10 },
+                                    autoSkip: false,
+                                    callback: function(value) {
+                                        const label = this.getLabelForValue(value);
+                                        if (label.length > 16) {
+                                            return label.substring(0, 16) + '...';
+                                        }
+                                        return label;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+            
+            // Interaction Logic for Steppers & Accordions
+            const steppers = document.querySelectorAll('.step-toggle');
+            steppers.forEach(stepper => {
+                stepper.addEventListener('click', () => {
+                    const content = stepper.nextElementSibling;
+                    const icon = stepper.querySelector('span');
+                    const isOpen = content.style.maxHeight && content.style.maxHeight !== '0px';
+                    
+                    document.querySelectorAll('.stepper-content').forEach(c => { c.style.maxHeight = '0px'; });
+                     document.querySelectorAll('.step-toggle span').forEach(i => {
+                        i.style.transform = 'rotate(0deg)'; i.textContent = '+';
+                    });
+                    
+                    if (!isOpen) {
+                        content.style.maxHeight = content.scrollHeight + 'px';
+                        icon.style.transform = 'rotate(45deg)'; icon.textContent = '×';
+                    }
+                });
+            });
+            
+            const accordions = document.querySelectorAll('.accordion-toggle');
+            accordions.forEach(accordion => {
+                accordion.addEventListener('click', () => {
+                    const content = accordion.nextElementSibling;
+                    const icon = accordion.querySelector('span');
+                    const isOpen = content.style.maxHeight && content.style.maxHeight !== '0px';
+
+                    if (isOpen) {
+                        content.style.maxHeight = '0px';
+                        icon.style.transform = 'rotate(0deg)'; icon.textContent = '+';
+                    } else {
+                        content.style.maxHeight = content.scrollHeight + 'px';
+                        icon.style.transform = 'rotate(45deg)'; icon.textContent = '×';
+                    }
+                });
+            });
+
+            // Initial Load
+            showTab('beranda');
+        });
+    </script>
+</body>
+</html>
